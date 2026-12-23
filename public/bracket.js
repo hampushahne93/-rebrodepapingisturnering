@@ -42,7 +42,7 @@
     const ordered = state.order.map(i => players[i]);
     const n = ordered.length;
 
-    // Huvudslutspel: 3 grupper, varje grupp ger en semifinalist
+    // Huvudträdet: tre av de fyra grenarna in mot semifinal (den fjärde är comeback-vinnaren)
     const S = Math.max(2, nextPow2(Math.ceil(n / 3)));
     const slots = new Array(3 * S).fill(null);
     const pos = [];
@@ -79,7 +79,11 @@
 
     // Semifinal: A–B och C–comeback-vinnaren, sedan final
     const finals = knockout([groups[0].winner, groups[1].winner, groups[2].winner, comeback.winner], 'SF', results);
-    return { S, groups, entrants, comeback, finals };
+    // Finns frironder i omgång 1 kallas den Kvalomgång
+    const R = groups[0].rounds.length;
+    const byes = groups.reduce((k, g) => k + (g.rounds[0] || []).filter(m => !(m.a && m.b) && (m.a || m.b)).length, 0);
+    const hasQual = byes > 0 && R > 1;
+    return { S, R, groups, entrants, comeback, finals, byes, hasQual };
   }
 
   function mainRoundName(r, total) {
@@ -99,9 +103,10 @@
   function allMatches(t) {
     if (!t) return [];
     const out = [];
-    const R = t.groups[0].rounds.length;
-    t.groups.forEach((g, gi) => g.rounds.forEach((ms, r) =>
-      ms.forEach(m => out.push(Object.assign({}, m, { stage: `Grupp ${GROUPS[gi]} · ${mainRoundName(r, R)}` })))));
+    const R = t.R;
+    const title = r => (r === 0 && t.hasQual) ? 'Kvalomgång' : mainRoundName(r, R);
+    t.groups.forEach(g => g.rounds.forEach((ms, r) =>
+      ms.forEach(m => out.push(Object.assign({}, m, { stage: title(r) })))));
     const CR = t.comeback.rounds.length;
     t.comeback.rounds.forEach((ms, r) =>
       ms.forEach(m => out.push(Object.assign({}, m, { stage: cbRoundName(r, CR) }))));

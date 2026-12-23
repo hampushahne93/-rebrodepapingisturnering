@@ -287,8 +287,9 @@
   .champion small{display:block;letter-spacing:2px;text-transform:uppercase;font-weight:800;font-size:.75rem}
   .champion b{font-size:1.5rem;font-weight:900}
   .group{flex:1;display:flex;flex-direction:column;justify-content:space-around;gap:18px;padding:6px 0 14px;position:relative}
-  .group + .group{border-top:1px dashed rgba(255,210,0,.18)}
-  .group-label{font-size:.72rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.55;height:14px}
+  .cb-entry{background:linear-gradient(180deg,#1d6b52,#0f5340);border:2px dashed rgba(255,210,0,.55)}
+  .cb-entry .cb-label{font-size:.72rem;letter-spacing:1.5px;text-transform:uppercase;color:var(--y);font-weight:800;padding:8px 14px}
+  .cb-entry .slot.win::after{content:none}
   .bracket-title{font-size:1.5rem;font-weight:900;margin:10px 0 2px}
   .bracket-sub{opacity:.7;margin-bottom:10px}
   .match.ghost{visibility:hidden;box-shadow:none;background:none}
@@ -531,7 +532,7 @@
       <span class="hint" id="bracketHint">Trädet uppdateras automatiskt när någon lämnar in ett resultat</span>
     </div>
     <h2 class="bracket-title">🏆 Huvudslutspelet</h2>
-    <p class="bracket-sub">Tre grupper – vinnaren i varje grupp går till semifinal. <span id="byeNote"></span></p>
+    <p class="bracket-sub">Ett utslagsträd – vinnaren av comeback-slutspelet kliver in i semifinalen. <span id="byeNote"></span></p>
     <div class="bracket-scroll">
       <div class="bracket" id="bracket"></div>
     </div>
