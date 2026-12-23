@@ -291,6 +291,8 @@
   .group-label{font-size:.72rem;font-weight:800;letter-spacing:2px;text-transform:uppercase;opacity:.55;height:14px}
   .bracket-title{font-size:1.5rem;font-weight:900;margin:10px 0 2px}
   .bracket-sub{opacity:.7;margin-bottom:10px}
+  .match.ghost{visibility:hidden;box-shadow:none;background:none}
+  .match.ghost .match{box-shadow:none}
   .comeback .match{background:linear-gradient(180deg,#1d6b52,#0f5340)}
   .comeback-card{background:linear-gradient(160deg,#fff,#ffe680 60%,var(--y))}
   .champion.pending{background:rgba(255,255,255,.06);color:var(--cream);box-shadow:0 8px 0 rgba(0,30,18,.8);border:2px dashed var(--line)}
@@ -529,7 +531,7 @@
       <span class="hint" id="bracketHint">Trädet uppdateras automatiskt när någon lämnar in ett resultat</span>
     </div>
     <h2 class="bracket-title">🏆 Huvudslutspelet</h2>
-    <p class="bracket-sub">Tre grupper – vinnaren i varje grupp går till semifinal.</p>
+    <p class="bracket-sub">Tre grupper – vinnaren i varje grupp går till semifinal. <span id="byeNote"></span></p>
     <div class="bracket-scroll">
       <div class="bracket" id="bracket"></div>
     </div>

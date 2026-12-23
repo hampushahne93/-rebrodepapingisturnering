@@ -51,11 +51,28 @@
     ordered.forEach((name, k) => { slots[pos[k]] = name; });
     const groups = GROUPS.map((g, i) => knockout(slots.slice(i * S, (i + 1) * S), g, results));
 
-    // Comeback: alla som förlorar sin match i första omgången
+    // Comeback: alla som förlorar sin FÖRSTA match.
+    // Den som hade frirond i omgång 1 spelar sin första match i omgång 2.
     const entrants = [];
-    groups.forEach(g => (g.rounds[0] || []).forEach(m => {
-      if (m.a && m.b) entrants.push(m.winner === undefined ? undefined : (m.winner === m.a ? m.b : m.a));
-    }));
+    groups.forEach(g => {
+      const r0 = g.rounds[0] || [];
+      r0.forEach(m => {
+        if (m.a && m.b) entrants.push(m.winner === undefined ? undefined : (m.winner === m.a ? m.b : m.a));
+      });
+      const r1 = g.rounds[1];
+      if (!r1) return;
+      r1.forEach((m, mi) => {
+        // kom spelaren på den sidan via frirond?
+        const viaBye = side => { const pm = r0[2 * mi + side]; return !!pm && !(pm.a && pm.b) && !!(pm.a || pm.b); };
+        const byeA = viaBye(0), byeB = viaBye(1);
+        if (!byeA && !byeB) return;               // båda har redan spelat en match
+        if (m.a === null || m.b === null) return;  // ingen match spelas här
+        if (!(m.a && m.b) || m.winner === undefined) { entrants.push(undefined); return; }
+        const loser = m.winner === m.a ? m.b : m.a;
+        const loserViaBye = (loser === m.a && byeA) || (loser === m.b && byeB);
+        entrants.push(loserViaBye ? loser : null); // null = ingen plats (förloraren har redan spelat)
+      });
+    });
     const comeback = entrants.length
       ? knockout(spread(entrants, nextPow2(entrants.length)), 'CB', results)
       : { rounds: [], winner: null };

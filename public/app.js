@@ -92,13 +92,21 @@ function renderBracket(t) {
   $('statRounds').textContent = R + 2;
 
   let html = '';
+  // Frironder i omgång 1 visas inte – de spelarna börjar direkt i nästa omgång
+  const isBye = m => !(m.a && m.b);
+  const byePlayers = t.groups.reduce((n, g) => n + (g.rounds[0] || []).filter(m => isBye(m) && (m.a || m.b)).length, 0);
+  const hasQual = byePlayers > 0 && R > 1;
   for (let r = 0; r < R; r++) {
-    html += `<div class="round"><h3>${Bracket.mainRoundName(r, R)}</h3><div class="matches">` +
+    const title = r === 0 && hasQual ? 'Kvalomgång' : Bracket.mainRoundName(r, R);
+    html += `<div class="round"><h3>${title}</h3><div class="matches">` +
       t.groups.map((g, gi) => `<div class="group">
           <span class="group-label">${r === 0 ? 'Grupp ' + Bracket.GROUPS[gi] : '&nbsp;'}</span>
-          ${g.rounds[r].map(m => matchHTML(m)).join('')}
+          ${g.rounds[r].map(m => (r === 0 && hasQual && isBye(m)) ? `<div class="match ghost">${matchHTML(m)}</div>` : matchHTML(m)).join('')}
         </div>`).join('') + `</div></div>`;
   }
+  $('byeNote').textContent = hasQual
+    ? `${byePlayers} av ${S.players.length} spelare har frirond och börjar direkt i ${R - 1 === 1 ? 'kvartsfinalen' : R - 1 === 2 ? 'åttondelsfinalen' : 'omgång 2'}.`
+    : '';
   const [semis, final] = t.finals.rounds;
   html += `<div class="round"><h3>Semifinal</h3><div class="matches">
       ${matchHTML(semis[0], 'Vinnare grupp A', 'Vinnare grupp B')}
@@ -118,7 +126,7 @@ function renderBracket(t) {
   const CR = t.comeback.rounds.length;
   cbEl.innerHTML = t.comeback.rounds.map((ms, r) => `
       <div class="round"><h3>${Bracket.cbRoundName(r, CR)}</h3><div class="matches">
-        ${ms.map(m => matchHTML(m, 'Förlorare omg. 1', 'Förlorare omg. 1')).join('')}
+        ${ms.map(m => matchHTML(m, 'Väntar…', 'Väntar…')).join('')}
       </div></div>`).join('') + `
     <div class="champion comeback-card ${t.comeback.winner ? '' : 'pending'}">
       <div class="trophy">🔄</div><small>Vidare till semifinal</small>
