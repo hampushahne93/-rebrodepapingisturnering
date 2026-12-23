@@ -48,7 +48,24 @@ document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () =>
 function showTab(id) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === id));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('active', p.id === 'panel-' + id));
+  if (id === 'bracket') fitBrackets();
 }
+
+/* Skala ner träden så att hela trädet syns utan att scrolla i sidled */
+function fitBrackets() {
+  document.querySelectorAll('.bracket-scroll').forEach(box => {
+    const tree = box.querySelector('.bracket');
+    if (!tree || !box.clientWidth) return; // fliken är dold just nu
+    tree.style.transform = '';
+    const avail = box.clientWidth - 8;
+    const need = tree.offsetWidth;
+    const k = need > avail ? avail / need : 1;
+    tree.style.transform = k < 1 ? `scale(${k})` : '';
+    box.style.height = (tree.offsetHeight * k + 40) + 'px';
+  });
+}
+let fitTimer;
+window.addEventListener('resize', () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitBrackets, 100); });
 
 /* ===== Anmälan ===== */
 $('signupForm').addEventListener('submit', async e => {
@@ -329,6 +346,7 @@ function renderAll() {
   renderBracket(t);
   renderReport(t);
   renderLatest();
+  fitBrackets();
 }
 
 /* ===== Nedräkning ===== */
