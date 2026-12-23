@@ -1,4 +1,4 @@
-# 🏓 Pingis Cup 2026
+# 🏓 Systembolagets Varudepå – Pingisturnering 2027
 
 Anmälan, slutspelsträd med comeback-slutspel och live-resultat.
 Kollegorna lämnar in sina egna resultat på sidan, och trädet uppdateras för alla inom några sekunder.

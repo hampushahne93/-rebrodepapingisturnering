@@ -145,7 +145,7 @@ function renderBracket(t) {
   html += column('Semifinal', [cell(matchHTML(semis[0])), cell(matchHTML(semis[1], 'Väntar…', '🔄 Comeback-vinnare'))]);
   html += column('Final', [cell(matchHTML(final[0]), 'solo')]);
   html += column('&nbsp;', [cell(`<div class="champion ${t.finals.winner ? '' : 'pending'}">
-      <div class="trophy">🏆</div><small>Mästare 2026</small>
+      <div class="trophy">🏆</div><small>Mästare 2027</small>
       <b>${t.finals.winner ? esc(t.finals.winner) : '???'}</b>
     </div>`, 'no-in')]);
   el.innerHTML = html;
