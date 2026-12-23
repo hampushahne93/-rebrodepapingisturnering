@@ -108,37 +108,46 @@ function renderBracket(t) {
   const R = t.R;
   $('statRounds').textContent = R + 2;
 
-  let html = '';
-  // Frironder i omgång 1 visas inte – de spelarna börjar direkt i nästa omgång
+  // Trädet byggs av "celler": i varje kolumn delar cellerna lika på höjden,
+  // så varje match hamnar exakt mitt emellan de två matcher den kommer från.
   const isBye = m => !(m.a && m.b);
-  const byePlayers = t.byes;
   const hasQual = t.hasQual;
+  const cell = (inner, cls = '') => `<div class="cell ${cls}">${inner}</div>`;
+  const column = (title, cells) => `<div class="round"><h3>${title}</h3><div class="cells">${cells.join('')}</div></div>`;
+
+  let html = '';
   for (let r = 0; r < R; r++) {
     const title = r === 0 && hasQual ? 'Kvalomgång' : Bracket.mainRoundName(r, R);
-    html += `<div class="round"><h3>${title}</h3><div class="matches">` +
-      t.groups.map(g => `<div class="group">
-          ${g.rounds[r].map(m => (r === 0 && hasQual && isBye(m)) ? `<div class="match ghost">${matchHTML(m)}</div>` : matchHTML(m)).join('')}
-        </div>`).join('') +
-      // fjärde grenen i trädet: comeback-vinnaren kliver in inför semifinalen
-      `<div class="group">${r === R - 1 ? `<div class="match cb-entry">
-          <div class="slot cb-label">🔄 Från comeback</div>
-          <div class="slot ${t.comeback.winner ? 'win' : 'tbd'}"><span>${t.comeback.winner ? esc(t.comeback.winner) : 'Väntar…'}</span></div>
-        </div>` : ''}</div>` +
-      `</div></div>`;
+    const cells = [];
+    t.groups.forEach(g => g.rounds[r].forEach((m, mi) => {
+      const hidden = r === 0 && hasQual && isBye(m); // frirond – visas inte
+      let cls = hidden ? 'empty' : '';
+      if (r === 0) cls += ' no-in';
+      else if (r === 1 && hasQual && isBye(g.rounds[0][2 * mi]) && isBye(g.rounds[0][2 * mi + 1])) cls += ' no-in';
+      cells.push(cell(hidden ? '' : matchHTML(m), cls));
+    }));
+    // fjärde grenen: comeback-vinnaren kliver in inför semifinalen
+    const n4 = t.S / Math.pow(2, r + 1);
+    for (let k = 0; k < n4; k++) {
+      cells.push(r === R - 1
+        ? cell(`<div class="match cb-entry">
+            <div class="slot cb-label">🔄 Från comeback</div>
+            <div class="slot ${t.comeback.winner ? 'win' : 'tbd'}"><span>${t.comeback.winner ? esc(t.comeback.winner) : 'Väntar…'}</span></div>
+          </div>`, 'no-in')
+        : cell('', 'empty no-in'));
+    }
+    html += column(title, cells);
   }
   $('byeNote').textContent = hasQual
-    ? `${byePlayers} av ${S.players.length} spelare har frirond och börjar direkt i ${R - 1 === 1 ? 'kvartsfinalen' : R - 1 === 2 ? 'åttondelsfinalen' : 'omgång 2'}.`
+    ? `${t.byes} av ${S.players.length} spelare har frirond och börjar direkt i ${R - 1 === 1 ? 'kvartsfinalen' : R - 1 === 2 ? 'åttondelsfinalen' : 'omgång 2'}.`
     : '';
   const [semis, final] = t.finals.rounds;
-  html += `<div class="round"><h3>Semifinal</h3><div class="matches">
-      ${matchHTML(semis[0])}
-      ${matchHTML(semis[1], 'Väntar…', '🔄 Comeback-vinnare')}
-    </div></div>
-    <div class="round"><h3>Final</h3><div class="matches">${matchHTML(final[0])}</div></div>
-    <div class="champion ${t.finals.winner ? '' : 'pending'}">
+  html += column('Semifinal', [cell(matchHTML(semis[0])), cell(matchHTML(semis[1], 'Väntar…', '🔄 Comeback-vinnare'))]);
+  html += column('Final', [cell(matchHTML(final[0]), 'solo')]);
+  html += column('&nbsp;', [cell(`<div class="champion ${t.finals.winner ? '' : 'pending'}">
       <div class="trophy">🏆</div><small>Mästare 2026</small>
       <b>${t.finals.winner ? esc(t.finals.winner) : '???'}</b>
-    </div>`;
+    </div>`, 'no-in')]);
   el.innerHTML = html;
 
   if (!t.entrants.length) {
@@ -146,14 +155,24 @@ function renderBracket(t) {
     return;
   }
   const CR = t.comeback.rounds.length;
-  cbEl.innerHTML = t.comeback.rounds.map((ms, r) => `
-      <div class="round"><h3>${Bracket.cbRoundName(r, CR)}</h3><div class="matches">
-        ${ms.map(m => (r === 0 && CR > 1 && (m.a === null || m.b === null)) ? `<div class="match ghost">${matchHTML(m)}</div>` : matchHTML(m, 'Väntar…', 'Väntar…')).join('')}
-      </div></div>`).join('') + `
-    <div class="champion comeback-card ${t.comeback.winner ? '' : 'pending'}">
+  const cbBye = m => m.a === null || m.b === null;
+  let cb = '';
+  t.comeback.rounds.forEach((ms, r) => {
+    const cells = ms.map((m, mi) => {
+      const hidden = r === 0 && CR > 1 && cbBye(m);
+      let cls = hidden ? 'empty' : '';
+      if (r === 0) cls += ' no-in';
+      else if (r === 1 && CR > 1 && cbBye(t.comeback.rounds[0][2 * mi]) && cbBye(t.comeback.rounds[0][2 * mi + 1])) cls += ' no-in';
+      if (r === CR - 1) cls += ' solo';
+      return cell(hidden ? '' : matchHTML(m, 'Väntar…', 'Väntar…'), cls);
+    });
+    cb += column(Bracket.cbRoundName(r, CR), cells);
+  });
+  cb += column('&nbsp;', [cell(`<div class="champion comeback-card ${t.comeback.winner ? '' : 'pending'}">
       <div class="trophy">🔄</div><small>Vidare till semifinal</small>
       <b>${t.comeback.winner ? esc(t.comeback.winner) : '???'}</b>
-    </div>`;
+    </div>`, 'no-in')]);
+  cbEl.innerHTML = cb;
 }
 
 $('panel-bracket').addEventListener('click', async e => {
